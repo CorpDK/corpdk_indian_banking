@@ -47,19 +47,16 @@ def fy_file_label(
 	*,
 	partial_range: str | None = None,
 ) -> str:
-	"""Filename FY segment; partial periods add range in parentheses."""
+	"""Filename FY segment; partial periods add month range in parentheses (never bare FY label)."""
 	if partial_range:
 		return f"{fy.label} ({partial_range})"
 	if period_start == fy.start and period_end == fy.end:
 		return fy.label
-	# Partial within FY without explicit range label: infer mon–mon abbreviated
-	if period_start.year == period_end.year and period_start.year == fy.start.year and period_start.month >= 4:
-		pass
-	elif period_start.month >= 4 or period_end.month <= 3:
-		start_m = period_start.strftime("%b")
-		end_m = period_end.strftime("%b")
-		return f"{fy.label} ({start_m}–{end_m})"
-	return fy.label
+	start_m = period_start.strftime("%b")
+	end_m = period_end.strftime("%b")
+	if start_m == end_m:
+		return f"{fy.label} ({start_m})"
+	return f"{fy.label} ({start_m}–{end_m})"
 
 
 def partial_range_apr_sep(period_start: date, period_end: date, fy: IndianFY) -> str | None:
